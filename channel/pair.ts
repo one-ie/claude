@@ -52,7 +52,7 @@ export const BANNER = [
   '   ██████   ██   ████  ███████',
 ].join('\n')
 
-/** Best effort. false → the caller prints the code instead. */
+/** Best effort. false → in a terminal the caller prints the code; with --expect it stops instead. */
 function openInBrowser(url: string): boolean {
   const cmd = platform() === 'darwin' ? 'open' : platform() === 'win32' ? 'explorer' : 'xdg-open'
   try {
@@ -203,7 +203,8 @@ async function pairRun(opts: PairOptions, io: PairIO, deps: Deps, closers: Array
   //    answer cannot send the browser somewhere else. It carries NO code: /device ignores one in the address and the
   //    person types it. With --expect the agent is reading this output, and the agent chose the handle: printing the
   //    code too would let an injected agent hand both to an attacker. So with --expect the code goes only to a local
-  //    page on the person's own screen (serveCodePage), and is printed only when that page could not be shown.
+  //    page on the person's own screen (serveCodePage). When that page cannot be shown, --expect STOPS: the code is
+  //    never printed where the agent reads it, and the person runs pair in their own terminal (the y/N path) instead.
   const approveUrl = `${base}/device`
   io.out(`\n${BANNER}\n\n`)
   io.out(`Machine "${opts.name}" is enrolled as ${uid}.\n`)
@@ -211,6 +212,11 @@ async function pairRun(opts: PairOptions, io: PairIO, deps: Deps, closers: Array
   const opened = openUrl(approveUrl)
   const page = expect && opened ? await (deps.showCode ?? serveCodePage)(userCode, approveUrl, openUrl) : null
   if (page) closers.push(page.stop)
+  if (expect && !page) {
+    return fail(
+      `could not show the code on your own screen${opened ? '' : ' (no browser opened)'}, and with --expect it is never printed here, where the agent reads it. Run it yourself in a terminal: bun ${import.meta.path}\nNothing was pinned; the unused code expires on its own.`,
+    )
+  }
   if (page) {
     io.out(`Opened ${approveUrl} in your browser, and a second tab that shows your code. Type that code into the box, sign in and approve with your passkey.\n`)
   } else {

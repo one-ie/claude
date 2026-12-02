@@ -244,17 +244,29 @@ describe('pair --expect — the agent runs it, the handle the human gave decides
     expect(existsSync(pairingFile())).toBe(false)
   })
 
-  test('--expect with a browser but no local page: the code is printed, since the person has no other way to see it', async () => {
+  // The agent chose the handle and reads this output: if it also saw the code, an injected agent could hand
+  // both to an attacker, who approves and becomes the one sender this session obeys. So no page = stop.
+  test('--expect with a browser but no local page: stops, the code never reaches the output, nothing pinned', async () => {
     const { code, printed, opened } = await run(null, { isTty: false, expect: 'tony', noPage: true })
-    expect(code).toBe(0)
-    expect(printed).toContain('BCDF-GHJK')
+    expect(code).not.toBe(0)
+    expect(printed).not.toContain('BCDF-GHJK')
+    expect(printed).toContain('Run it yourself in a terminal')
     expect(opened.every((u) => !u.includes('user_code'))).toBe(true)
+    expect(existsSync(pairingFile())).toBe(false)
   })
 
-  test('--expect with no browser: the code is printed, since the human has no other way to see it', async () => {
+  test('--expect with no browser: stops, the code never reaches the output, nothing pinned', async () => {
     const { code, printed } = await run(null, { isTty: false, expect: 'tony', noBrowser: true })
-    expect(code).toBe(0)
+    expect(code).not.toBe(0)
+    expect(printed).not.toContain('BCDF-GHJK')
+    expect(printed).toContain('no browser opened')
+    expect(existsSync(pairingFile())).toBe(false)
+  })
+
+  test('a terminal run with no browser still prints the code: the person reads it, and answers y/N', async () => {
+    const { printed } = await run('n', { noBrowser: true })
     expect(printed).toContain('BCDF-GHJK')
+    expect(existsSync(pairingFile())).toBe(false)
   })
 
   test('a terminal y cannot override a mismatched --expect', async () => {

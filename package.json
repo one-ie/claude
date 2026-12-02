@@ -1,6 +1,6 @@
 {
   "name": "@oneie/claude",
-  "version": "0.12.8",
+  "version": "0.12.9",
   "description": "Claude Code plugin for ONE: your Claude Code can sell and be paid. A key on your machine, wallets, a shop, MCP tools, agents and skills, and the door to the ONE marketplace.",
   "files": [
     ".claude-plugin",

@@ -17,8 +17,9 @@ guess it: the handle is what makes this safe.
 The script opens `https://one.ie/device` (no code in the address) and a second tab, served from
 this machine only, that shows the one-time code. It does **not** print the code: you chose the
 handle, so the code must not pass through you. Tell the user to read the code from the second
-tab, type it into the box on `/device`, sign in and approve. The code is printed only when that
-tab could not be shown; in that case, relay it.
+tab, type it into the box on `/device`, sign in and approve. If that tab cannot be shown (no
+browser, no local page), the script stops without printing the code; tell the user to run
+`bun ${CLAUDE_PLUGIN_ROOT}/channel/pair.ts` in their own terminal, where they read the code and answer y/N.
 Then wait for the exit:
 
 - **0** — paired. Say so, along with who it answers.
