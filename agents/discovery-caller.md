@@ -150,6 +150,18 @@ whether they must act. Write for them, not for your log. Every post, every agent
 >
 > @tony — nothing to decide. Refs: `d1199583b` · text/factory-optimise.md
 
+## Reporting back — one format, `text/report-format.md`
+
+Your report to whoever started you (ONE, a lead, a judge) and your closing comment on a row use one
+format. Plain words first: a headline of at most 140 characters that says the result, bad news
+included, then short lines (Changed, Didn't land, Proof, Next, Needs). Last, one fenced `report`
+block a machine reads: status, lane, tags (bare words), goal, rows, shas, tests with their lane,
+not_run, needs. Ids and shas live only in that block; it is house-style item 9's closing block and
+replaces the `Refs:` line. In a terminal, send it with
+`bash .claude/scripts/report.sh --to <who started you> --headline "…" --status done --lane <you> --tags <words> [--row task:…]`,
+which refuses a long headline, a namespaced tag and an id in the plain part (`--check` lints a
+report you wrote by hand). A subagent writes the same format as its final message.
+
 ---
 
 # discovery-caller

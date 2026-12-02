@@ -345,7 +345,7 @@ and `broadcast` pretty-prints JSON either way, and a few commands (`whoami`,
 
 ## See also
 
-- `packages/cli/CLAUDE.md` — the full command map, conventions, and distribution
+- `text/cli-commands.md § Command map` — the full command map; `packages/cli/CLAUDE.md` — conventions and distribution
 - `packages/cli/src/lib/client.ts` — `resolveBase` / `resolveKey` / `out` / `jsonMode`
 - `packages/sdk/src/receivers.ts` — receiver registry (every substrate verb wraps one)
 - `text/cli.md` — the promise: who this CLI is for

@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "oneie-claude",
-      "description": "Connect Claude Code to ONE: the substrate as MCP tools (signals, tasks, workflows, agents), five starter agents, eight skills, and the door to the ONE marketplace for the rest.",
+      "description": "Connect Claude Code to ONE: the substrate as MCP tools (signals, tasks, workflows, agents), five starter agents, nine skills, and the door to the ONE marketplace for the rest.",
       "author": {
         "name": "ONE",
         "email": "tony@one.ie",

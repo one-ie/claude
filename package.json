@@ -1,7 +1,7 @@
 {
   "name": "@oneie/claude",
-  "version": "0.12.0",
-  "description": "ONE Claude Code plugin — the substrate via MCP, starter agents and skills, and the door to the ONE marketplace",
+  "version": "0.12.8",
+  "description": "Claude Code plugin for ONE: your Claude Code can sell and be paid. A key on your machine, wallets, a shop, MCP tools, agents and skills, and the door to the ONE marketplace.",
   "files": [
     ".claude-plugin",
     ".mcp.json",
@@ -14,8 +14,9 @@
     "README.md"
   ],
   "scripts": {
+    "postpublish": "bash ../../.claude/scripts/release-record.sh postpublish",
     "typecheck": "tsc --noEmit",
-    "test": "bun test test/"
+    "test": "bash ../../.claude/scripts/gate-run.sh test-claude -- bun test test/"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0"
@@ -38,12 +39,26 @@
   },
   "keywords": [
     "claude-code",
+    "claude-code-plugin",
     "plugin",
     "mcp",
-    "signals",
-    "agents",
     "skills",
+    "agents",
     "marketplace",
+    "ai-agent",
+    "ai-agents",
+    "agent-payments",
+    "agentic-payments",
+    "agent-wallet",
+    "usdc",
+    "stablecoin",
+    "x402",
+    "sui",
+    "solana",
+    "base",
+    "crypto-payments",
+    "payments",
+    "wallet",
     "one"
   ],
   "license": "SEE LICENSE IN LICENSE",
@@ -51,9 +66,12 @@
     "type": "git",
     "url": "git+https://github.com/one-ie/claude.git"
   },
-  "homepage": "https://github.com/one-ie/claude",
+  "homepage": "https://one.ie/?utm_source=npm&utm_medium=package&utm_campaign=claude",
   "devDependencies": {
     "bun-types": "^1.3.14",
     "typescript": "5.9.2"
+  },
+  "bugs": {
+    "url": "https://github.com/one-ie/claude/issues"
   }
 }

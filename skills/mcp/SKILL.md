@@ -263,6 +263,10 @@ handler: async (args, env) => {
 - Don't validate what the receiver already validates — the zod contract runs
   server-side before dispatch
 
+## MCP builds against npm templates
+
+`packages/package.json` lists its 19 members **by name — there is no glob**. A `workspace:*` dep resolves only for a declared member. Two dirs sit there undeclared: `scripts/` (not a package) and `templates/` (`@oneie/templates` **0.1.0**) — and `@oneie/mcp` depends on `"@oneie/templates": "^0.2.0"`, a *registry* range the local 0.1.0 cannot satisfy. So MCP builds against npm and never sees `packages/templates/`. Editing that dir does not change MCP.
+
 ## See also
 
 - `packages/mcp/CLAUDE.md` — the tool-file map, wiring, and the base-URL trap

@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs
 import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
-import { pair, resolveArgs } from '../channel/pair.ts'
+import { pair, resolveArgs, serveCodePage } from '../channel/pair.ts'
 
 const UID = '3f1c9a2e-7b4d-4e8a-9c21-5d6e7f8a9b0c'
 const REG_KEY = 'reg-key-SECRET-7f3a'
@@ -64,10 +64,12 @@ afterEach(() => {
 const pairingFile = () => join(home, 'channel', 'pairing.json')
 
 /** Runs pair() with a typed answer on a stream standing in for the terminal. */
-async function run(answer: string | null, over: { isTty?: boolean; baseUrl?: string } = {}) {
+async function run(answer: string | null, over: { isTty?: boolean; baseUrl?: string; expect?: string; noBrowser?: boolean; noPage?: boolean } = {}) {
   const input = new PassThrough()
   let printed = ''
   const sleeps: number[] = []
+  const opened: string[] = []
+  const shown: string[] = []
   const io = {
     input,
     isTty: over.isTty ?? true,
@@ -81,12 +83,17 @@ async function run(answer: string | null, over: { isTty?: boolean; baseUrl?: str
     },
   }
   const code = await pair(
-    { baseUrl: over.baseUrl ?? base, channelsUrl: 'http://127.0.0.1:9', name: 'toc-mbp', ttlDays: 30 },
+    { baseUrl: over.baseUrl ?? base, channelsUrl: 'http://127.0.0.1:9', name: 'toc-mbp', ttlDays: 30, expect: over.expect },
     io,
-    { sleep: async (ms: number) => void sleeps.push(ms) },
+    {
+      sleep: async (ms: number) => void sleeps.push(ms),
+      openUrl: (u: string) => (opened.push(u), !over.noBrowser),
+      // The person's own screen: records the code it was asked to show, apart from what the process printed.
+      showCode: async (c: string) => (over.noPage ? null : (shown.push(c), { url: 'http://127.0.0.1:1/t', stop: () => {} })),
+    },
   )
   if (answer === null) input.end()
-  return { code, printed, sleeps }
+  return { code, printed, sleeps, opened, shown }
 }
 
 function expectNoSecretPrinted(printed: string) {
@@ -191,6 +198,83 @@ describe('pair — the terminal confirms before anything is pinned', () => {
     expect(code).not.toBe(0)
     expect(seen).toHaveLength(0)
     expect(existsSync(pairingFile())).toBe(false)
+  })
+})
+
+describe('serveCodePage — the code reaches the person\'s screen without passing through the output', () => {
+  test('serves the code only at its random path, on loopback, and closes', async () => {
+    let url = ''
+    const page = await serveCodePage('BCDF-GHJK', 'https://one.ie/device', (u) => ((url = u), true))
+    expect(page).not.toBeNull()
+    expect(new URL(url).hostname).toBe('127.0.0.1')
+    const ok = await fetch(url)
+    expect(ok.status).toBe(200)
+    expect(await ok.text()).toContain('BCDF-GHJK')
+    expect((await fetch(new URL('/', url))).status).toBe(404)
+    expect((await fetch(new URL('/guess', url))).status).toBe(404)
+    page!.stop()
+  })
+
+  test('a browser that will not open leaves no page and no listener', async () => {
+    expect(await serveCodePage('BCDF-GHJK', 'https://one.ie/device', () => false)).toBeNull()
+  })
+})
+
+describe('pair --expect — the agent runs it, the handle the human gave decides', () => {
+  test('no terminal + matching --expect: pinned 0600, no question asked, ONE banner shown, plain /device opened, the code shown on the person\'s screen', async () => {
+    const { code, printed, opened, shown } = await run(null, { isTty: false, expect: 'tony' })
+    expect(code).toBe(0)
+    expect(printed).not.toContain('[y/N]')
+    expect(printed).toContain('███████')
+    expect(printed).toContain('Paired.')
+    expect(opened).toEqual([`${base}/device`])
+    expect(shown).toEqual(['BCDF-GHJK'])
+    // The agent reads this output and chose the handle: the code must not reach it.
+    expect(printed).not.toContain('BCDF-GHJK')
+    expect(statSync(pairingFile()).mode & 0o777).toBe(0o600)
+    expect(JSON.parse(readFileSync(pairingFile(), 'utf8'))).toMatchObject({ uid: UID, sender: 'tony' })
+    expectNoSecretPrinted(printed)
+  })
+
+  test('no terminal + a different approver: NOTHING written, both handles named, exit non-zero', async () => {
+    tokenReplies = [{ status: 200, body: { granted: 'adopt', workspace: UID, userId: 'mallory' } }]
+    const { code, printed } = await run(null, { isTty: false, expect: 'tony' })
+    expect(code).not.toBe(0)
+    expect(printed).toContain('approved by mallory, expected tony')
+    expect(existsSync(pairingFile())).toBe(false)
+  })
+
+  test('--expect with a browser but no local page: the code is printed, since the person has no other way to see it', async () => {
+    const { code, printed, opened } = await run(null, { isTty: false, expect: 'tony', noPage: true })
+    expect(code).toBe(0)
+    expect(printed).toContain('BCDF-GHJK')
+    expect(opened.every((u) => !u.includes('user_code'))).toBe(true)
+  })
+
+  test('--expect with no browser: the code is printed, since the human has no other way to see it', async () => {
+    const { code, printed } = await run(null, { isTty: false, expect: 'tony', noBrowser: true })
+    expect(code).toBe(0)
+    expect(printed).toContain('BCDF-GHJK')
+  })
+
+  test('a terminal y cannot override a mismatched --expect', async () => {
+    tokenReplies = [{ status: 200, body: { granted: 'adopt', workspace: UID, userId: 'mallory' } }]
+    const { code } = await run('y', { expect: 'tony' })
+    expect(code).not.toBe(0)
+    expect(existsSync(pairingFile())).toBe(false)
+  })
+
+  test('the browser link is built from OUR base, never the server verification_uri', async () => {
+    const { opened } = await run('n')
+    expect(opened).toHaveLength(1)
+    expect(opened[0]).toBe(`${base}/device`)
+    expect(opened[0]).not.toContain('user_code')
+  })
+
+  test('--expect from argv only: an env var sets nothing, a dangling flag sets nothing', () => {
+    expect(resolveArgs(['--expect', 'tony'], {}).expect).toBe('tony')
+    expect(resolveArgs([], { ONE_PAIR_EXPECT: 'tony', EXPECT: 'tony' } as Record<string, string>).expect).toBeUndefined()
+    expect(resolveArgs(['--expect', '--name', 'box'], {}).expect).toBeUndefined()
   })
 })
 

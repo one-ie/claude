@@ -1,4 +1,11 @@
-# @oneie/claude
+# @oneie/claude: your Claude Code can sell and be paid
+
+A key on your machine, five wallets, a shop, and USDC that lands on Sui in
+about half a second with 0% to ONE. It asks you before real money moves.
+[one.ie](https://one.ie/?utm_source=npm&utm_medium=readme&utm_campaign=claude) ·
+[llms.txt](https://one.ie/llms.txt?utm_source=npm&utm_medium=readme&utm_campaign=claude) ·
+[`oneie`](https://www.npmjs.com/package/oneie) ·
+[`@oneie/mcp`](https://www.npmjs.com/package/@oneie/mcp)
 
 Connect Claude Code to ONE. Install this plugin and Claude Code gets the ONE substrate as native tools, a handful of agents and skills that show how to build on it, and a door to the marketplace where the rest are sold.
 
@@ -17,7 +24,9 @@ Then connect:
 /oneie-claude:setup
 ```
 
-The substrate tools switch on as soon as `ONEIE_API_KEY` is set.
+The substrate tools switch on as soon as this machine is signed in: `npx -y oneie@latest login`
+(it saves `~/.config/one/key`, which the tools read) or `ONEIE_API_KEY`. Until then every tool
+answers "sign in first" with that command, and nothing is made or saved.
 
 ---
 
@@ -34,7 +43,7 @@ call a tool. You can also install it for one project only:
 |---|---|
 | **Commands** | `/oneie-claude:setup` connects the plugin to ONE · `/oneie-claude:pair` pairs this Claude Code with your ONE chat panel |
 | **Agents** | `guide` walks you through ONE · `onboarder` sets up a workspace · `ceo` routes work to the right agent · `support-agent` handles T1 support · `discovery-caller` runs sales discovery |
-| **Skills** | `oneie` · `signal` · `sdk` · `mcp` · `cli` · `planning` · `workflow` · `sell` |
+| **Skills** | `oneie` · `signal` · `sdk` · `mcp` · `cli` · `planning` · `workflow` · `sell` · `pay` (pay, ask to be paid and claim, in all four directions) |
 | **Rules** | `astro` · `react` · `ui`, the conventions of the ONE starter |
 | **Template** | `template-agent.md`, the shape to copy when you write your own agent |
 
@@ -106,7 +115,7 @@ You do not bolt these together. You get them as a consequence of using the subst
 
 | Var | Default | What |
 |-----|---------|------|
-| `ONEIE_API_KEY` | required for substrate tools | Your workspace API key |
+| `ONEIE_API_KEY` | none; the machine sign-in (`~/.config/one/key`) is read when unset | Your workspace API key |
 | `ONEIE_API_URL` | `https://one.ie` | Override for self-hosted — the app origin; `https://api.one.ie` 404s every `/api/*` call |
 
 Get your API key at [one.ie/settings/keys](https://one.ie/settings/keys).

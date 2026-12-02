@@ -13,6 +13,11 @@ subscribes: [{tag}, {tag}]  # the agent's stake — these tags route matching
                             # world signals to it AND define its inbox Space
                             # at /u/<slug>/in; registered via
                             # subscriptions:register on sync/provision
+heartbeat:                  # OPTIONAL — delete the block if the agent needs no
+  every: 1h                 # watching. 1h | 1d (add at: HH). text/heartbeats.md
+  phase: {sense | act | judge | report}   # :00 · :05 · :40 · :55
+  check: {a no-model command; silent = nothing to do, each line = a finding}
+  wake: report              # report (the hour's one message) | now | run:<cmd>
 ---
 
 You are the {name} agent. {One sentence role statement.}
